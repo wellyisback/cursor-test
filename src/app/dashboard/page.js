@@ -470,7 +470,7 @@ export default function Dashboard() {
                 )}
                 
                 <p className="text-xs text-gray-500 ml-6">
-                  <span className="text-red-500">*</span>If the combined usage of all your keys exceeds your plan's limit, all requests will be rejected.
+                  <span className="text-red-500">*</span>If the combined usage of all your keys exceeds your plan&apos;s limit, all requests will be rejected.
                 </p>
               </div>
 

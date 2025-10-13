@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Notification from '@/components/Notification';
 import { supabase } from '@/lib/supabase';
 
-export default function ProtectedPage() {
+function ProtectedPageContent() {
   const [isValidating, setIsValidating] = useState(true);
   const [isValidApiKey, setIsValidApiKey] = useState(null);
   const [apiKeyData, setApiKeyData] = useState(null);
@@ -224,5 +224,20 @@ export default function ProtectedPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ProtectedPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-600 mx-auto"></div>
+          <p className="mt-4 text-lg text-gray-600">正在載入頁面...</p>
+        </div>
+      </div>
+    }>
+      <ProtectedPageContent />
+    </Suspense>
   );
 }
