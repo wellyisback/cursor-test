@@ -18,45 +18,33 @@ Content-Type: application/json
 |--------|------|------|------|
 | `apiKey` | string | ✅ | 有效的 API 金鑰 |
 | `repositoryUrl` | string | ✅ | GitHub 倉庫的完整 URL |
-| `summaryType` | string | ❌ | 摘要類型，默認為 'overview' |
+| `useLangChain` | boolean | ❌ | 是否使用 LangChain AI 摘要，默認為 false |
 
-### summaryType 選項
-- `overview` - 概覽摘要（默認）
-- `technical` - 技術摘要
-- `detailed` - 詳細摘要
+### useLangChain 選項
+- `false` - 使用傳統摘要方法（默認）
+- `true` - 使用 LangChain AI 生成結構化摘要
 
 ## 請求示例
 
-### 概覽摘要
+### 傳統摘要（默認）
 ```bash
 curl -X POST http://localhost:3000/api/github-summarizer \
   -H "Content-Type: application/json" \
   -d '{
     "apiKey": "tvly-ksk6q06yezp",
-    "repositoryUrl": "https://github.com/vercel/next.js",
-    "summaryType": "overview"
+    "repositoryUrl": "https://github.com/wellyisback/cursor-test",
+    "useLangChain": false
   }'
 ```
 
-### 技術摘要
+### LangChain AI 摘要
 ```bash
 curl -X POST http://localhost:3000/api/github-summarizer \
   -H "Content-Type: application/json" \
   -d '{
     "apiKey": "tvly-ksk6q06yezp",
-    "repositoryUrl": "https://github.com/vercel/next.js",
-    "summaryType": "technical"
-  }'
-```
-
-### 詳細摘要
-```bash
-curl -X POST http://localhost:3000/api/github-summarizer \
-  -H "Content-Type: application/json" \
-  -d '{
-    "apiKey": "tvly-ksk6q06yezp",
-    "repositoryUrl": "https://github.com/vercel/next.js",
-    "summaryType": "detailed"
+    "repositoryUrl": "https://github.com/wellyisback/cursor-test",
+    "useLangChain": true
   }'
 ```
 
@@ -83,9 +71,17 @@ curl -X POST http://localhost:3000/api/github-summarizer \
       "topics": ["react", "nextjs", "framework"]
     },
     "summary": {
-      "type": "overview",
-      "content": "# next.js 倉庫摘要\n\n## 基本信息\n...",
+      "type": "traditional",
+      "content": "# cursor-test 倉庫摘要\n\n## 基本信息\n...",
       "generatedAt": "2024-01-15T10:30:00.000Z"
+    },
+    "langchain": {
+      "summary": "This is a Next.js test project...",
+      "coolFacts": [
+        "Built with create-next-app",
+        "Uses modern React framework",
+        "Supports multiple package managers"
+      ]
     },
     "apiKey": {
       "name": "my new live app",
@@ -175,9 +171,10 @@ curl -X POST http://localhost:3000/api/github-summarizer \
 - 支持公開倉庫的訪問
 
 ### 3. 智能摘要生成
-- **概覽摘要**: 包含基本信息和項目描述
-- **技術摘要**: 專注於技術棧和開發統計
-- **詳細摘要**: 提供完整的項目分析和 README 內容
+- **傳統摘要**: 基於規則的摘要生成，包含基本信息和項目描述
+- **LangChain AI 摘要**: 使用 `withStructuredOutput` 和 Zod schema 生成結構化摘要，包含：
+  - `summary`: 智能生成的項目摘要（120-250字）
+  - `coolFacts`: 3-7個有趣的事實列表
 
 ### 4. 錯誤處理
 - 完整的錯誤代碼和描述

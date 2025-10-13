@@ -16,10 +16,12 @@
     "@langchain/google-genai": "^0.2.18",
     "@langchain/openai": "^0.6.15",
     "@supabase/supabase-js": "^2.74.0",
+    "dotenv": "^17.2.3",
     "langchain": "^0.3.35",
     "next": "15.5.4",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

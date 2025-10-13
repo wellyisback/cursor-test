@@ -61,7 +61,7 @@ async function validateApiKey(apiKey) {
 export async function POST(request) {
   try {
     const body = await request.json()
-    const { apiKey, repositoryUrl, summaryType = 'overview' } = body
+    const { apiKey, repositoryUrl, useLangChain = false } = body
 
     // 驗證 API Key
     if (!apiKey) {
@@ -132,20 +132,33 @@ export async function POST(request) {
       console.log('無法獲取 README 文件:', error.message)
     }
 
-    // 根據摘要類型生成摘要
+    // 生成摘要
     let summary = ''
-    switch (summaryType) {
-      case 'overview':
+    let langchainResult = null
+
+    if (useLangChain && readmeContent) {
+      try {
+        // 動態導入 LangChain 模塊
+        const { ChatOpenAI } = await import('@langchain/openai')
+        const { summarizeReadme } = await import('@/lib/githubReadmeSummarizerChain')
+        
+        // 使用 LangChain 生成結構化摘要
+        const llm = new ChatOpenAI({
+          model: 'gpt-4o-mini',
+          apiKey: process.env.OPENAI_API_KEY,
+          temperature: 0.3
+        })
+
+        langchainResult = await summarizeReadme(llm, readmeContent)
+        summary = `# AI 生成的倉庫摘要\n\n## 摘要\n${langchainResult.summary}\n\n## 有趣的事實\n${langchainResult.coolFacts.map(fact => `- ${fact}`).join('\n')}`
+      } catch (error) {
+        console.error('LangChain 處理失敗:', error)
+        // 如果 LangChain 失敗，回退到傳統摘要
         summary = generateOverviewSummary(repoData, readmeContent)
-        break
-      case 'technical':
-        summary = generateTechnicalSummary(repoData, readmeContent)
-        break
-      case 'detailed':
-        summary = generateDetailedSummary(repoData, readmeContent)
-        break
-      default:
-        summary = generateOverviewSummary(repoData, readmeContent)
+      }
+    } else {
+      // 使用傳統摘要方法
+      summary = generateOverviewSummary(repoData, readmeContent)
     }
 
     return NextResponse.json({
@@ -167,10 +180,14 @@ export async function POST(request) {
           topics: repoData.topics || []
         },
         summary: {
-          type: summaryType,
+          type: useLangChain ? 'langchain' : 'traditional',
           content: summary,
           generatedAt: new Date().toISOString()
         },
+        langchain: langchainResult ? {
+          summary: langchainResult.summary,
+          coolFacts: langchainResult.coolFacts
+        } : null,
         apiKey: {
           name: validationResult.apiKeyData.name,
           usage: validationResult.apiKeyData.usage + 1,
