@@ -59,24 +59,25 @@ function ProtectedPageContent() {
       const { data, error } = await supabase
         .from('api_keys')
         .select('id, name, description, key, permissions, monthly_limit, usage, last_used')
-        .eq('key', apiKey)
-        .single();
+        .eq('key', apiKey);
 
       if (error) {
         console.error('Supabase query error:', error);
         return { isValid: false, error: error.message };
       }
 
-      if (!data) {
+      if (!data || data.length === 0) {
         return { isValid: false, error: 'API 金鑰不存在' };
       }
 
+      const apiKeyData = data[0];
+
       // 檢查使用限制
-      if (data.monthly_limit && data.usage >= data.monthly_limit) {
+      if (apiKeyData.monthly_limit && apiKeyData.usage >= apiKeyData.monthly_limit) {
         return { 
           isValid: false, 
           error: 'API 金鑰已達到月度使用限制',
-          apiKeyData: data 
+          apiKeyData: apiKeyData 
         };
       }
 
@@ -85,9 +86,9 @@ function ProtectedPageContent() {
         .from('api_keys')
         .update({ 
           last_used: new Date().toISOString(),
-          usage: data.usage + 1
+          usage: apiKeyData.usage + 1
         })
-        .eq('id', data.id);
+        .eq('id', apiKeyData.id);
 
       if (updateError) {
         console.error('Failed to update API key usage:', updateError);
@@ -96,7 +97,7 @@ function ProtectedPageContent() {
 
       return { 
         isValid: true, 
-        apiKeyData: data 
+        apiKeyData: apiKeyData 
       };
 
     } catch (error) {
